@@ -26,6 +26,7 @@ SRC_MAIN  = $(CORE_DIR)/arcade.cpp
 SRC_CORE  = $(CORE_DIR)/Core.cpp $(CORE_DIR)/DLLoader.cpp
 SRC_NCURSE= $(GRAPH_DIR)/ncurse/NCurses.cpp
 SRC_SNAKE = $(GAMES_DIR)/Snake.cpp
+SRC_MINESWEEPER = $(GAMES_DIR)/Minesweeper.cpp
 
 # ===== TARGETS =====
 all: $(NAME) $(LIB_DIR)/libncurse.so $(LIB_DIR)/libsnake.so
