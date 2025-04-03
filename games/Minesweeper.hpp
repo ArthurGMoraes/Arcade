@@ -36,6 +36,7 @@ public:
     void init() override;
     void update() override;
     void handleInput(int key) override;
+    void handleMouseInput(int x, int y);
     int getScore() const override;
     bool isOver() const override;
     const std::string& getName() const override;

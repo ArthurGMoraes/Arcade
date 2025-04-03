@@ -7,20 +7,21 @@
 int startx = 0;
 int starty = 0;
 
-const char *choices[] = { 	"Choice 1",
-			"Choice 2",
-			"Choice 3",
-			"Choice 4",
-			"Exit",
-		  };
+const char *choices[] = { 	
+	"Choice 1",
+	"Choice 2",
+	"Choice 3",
+	"Choice 4",
+	"Exit",
+};
 
 int n_choices = sizeof(choices) / sizeof(char *);
 
 void print_menu(WINDOW *menu_win, int highlight);
 void report_choice(int mouse_x, int mouse_y, int *p_choice);
 
-int main()
-{	int c, choice = 0;
+int main() {	
+	int c, choice = 0;
 	WINDOW *menu_win;
 	MEVENT event;
 
@@ -28,9 +29,15 @@ int main()
 	initscr();
 	clear();
 	noecho();
-	cbreak();	//Line buffering disabled. pass on everything
+	cbreak(); // Line buffering disabled. Pass on everything
 
-	/* Try to put the window in the middle of screen */
+	/* Enable mouse support */
+	mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
+	
+	/* Enable keypad to read mouse events */
+	keypad(stdscr, TRUE);
+
+	/* Try to put the window in the middle of the screen */
 	startx = (80 - WIDTH) / 2;
 	starty = (24 - HEIGHT) / 2;
 	
@@ -39,69 +46,70 @@ int main()
 	refresh();
 	attroff(A_REVERSE);
 
-	/* Print the menu for the first time */
+	/* Create menu window */
 	menu_win = newwin(HEIGHT, WIDTH, starty, startx);
+	keypad(menu_win, TRUE); // Enable special key input for this window
 	print_menu(menu_win, 1);
-	/* Get all the mouse events */
-	mousemask(ALL_MOUSE_EVENTS, NULL);
 	
-	while(1)
-	{	c = wgetch(menu_win);
-		switch(c)
-		{	case KEY_MOUSE:
-			if(getmouse(&event) == OK)
-			{	/* When the user clicks left mouse button */
-				if(event.bstate & BUTTON1_PRESSED)
-				{	report_choice(event.x + 1, event.y + 1, &choice);
-					if(choice == -1) //Exit chosen
-						goto end;
-					mvprintw(22, 1, "Choice made is : %d String Chosen is \"%10s\"", choice, choices[choice - 1]);
-					refresh(); 
+	while(1) {	
+		c = wgetch(menu_win); // Read input from menu window
+
+		switch(c) {	
+			case KEY_MOUSE:
+				if(getmouse(&event) == OK) {
+					if(event.bstate & BUTTON1_CLICKED) { 
+						report_choice(event.x, event.y, &choice);
+						if(choice == -1) // Exit chosen
+							goto end;
+						mvprintw(22, 1, "Choice made is: %d - \"%s\"", choice, choices[choice - 1]);
+						refresh();
+					}
 				}
-			}
-			print_menu(menu_win, choice);
-			break;
+				print_menu(menu_win, choice);
+				break;
 		}
 	}		
+
 end:
 	endwin();
 	return 0;
 }
 
 
-void print_menu(WINDOW *menu_win, int highlight)
-{
+void print_menu(WINDOW *menu_win, int highlight) {
 	int x, y, i;	
 
 	x = 2;
 	y = 2;
 	box(menu_win, 0, 0);
-	for(i = 0; i < n_choices; ++i)
-	{	if(highlight == i + 1)
-		{	wattron(menu_win, A_REVERSE); 
+	for(i = 0; i < n_choices; ++i) {	
+		if(highlight == i + 1) {	
+			wattron(menu_win, A_REVERSE); 
 			mvwprintw(menu_win, y, x, "%s", choices[i]);
 			wattroff(menu_win, A_REVERSE);
-		}
-		else
+		} else {
 			mvwprintw(menu_win, y, x, "%s", choices[i]);
+		}
 		++y;
 	}
 	wrefresh(menu_win);
 }
 
 /* Report the choice according to mouse position */
-void report_choice(int mouse_x, int mouse_y, int *p_choice)
-{	int i,j, choice;
+void report_choice(int mouse_x, int mouse_y, int *p_choice) {	
+	int i, j, choice;
 
+	// Adjust coordinates to match menu_win's placement
 	i = startx + 2;
-	j = starty + 3;
-	
-	for(choice = 0; choice < n_choices; ++choice)
-		if(mouse_y == j + choice && mouse_x >= i && mouse_x <= i + strlen(choices[choice]))
-		{	if(choice == n_choices - 1)
+	j = starty + 2;
+
+	for(choice = 0; choice < n_choices; ++choice) {
+		if(mouse_y == j + choice && mouse_x >= i && mouse_x <= i + strlen(choices[choice])) {	
+			if(choice == n_choices - 1)
 				*p_choice = -1;		
 			else
 				*p_choice = choice + 1;	
 			break;
 		}
+	}
 }

@@ -96,13 +96,11 @@ void Minesweeper::update() {
     if (over) return;
 }
 
-// void Minesweeper::handleInput(int key) {
-//     int x = key / 10 - 1;
-//     int y = key % 10 - 1;
-//     if (x >= 0 && x < 9 && y >= 0 && y < 9) {
-//         reveal(x, y);
-//     }
-// }
+void Minesweeper::handleInput(int key) {}
+
+void Minesweeper::handleMouseInput(int x, int y) {
+    reveal(x, y);
+}
 
 int Minesweeper::getScore() const {
     return _score;
