@@ -1,24 +1,32 @@
-/*
-** EPITECH PROJECT, 2025
-** arcade
-** File description:
-** snake
-*/
-
 #pragma once
-
 #include "../core/IGame.hpp"
+#include <vector>
 
 class Snake : public IGame {
-private:
-    int _score;
-    // ... (autres membres)
 public:
     Snake();
     void init() override;
     void update() override;
     void handleInput(int key) override;
+    void render (IGraphic* graphic) override;
     int getScore() const override;
     bool isOver() const override;
     const std::string& getName() const override;
+
+private:
+    enum Direction { UP, DOWN, LEFT, RIGHT };
+    
+    struct Segment {
+        int x, y;
+        Segment(int x, int y) : x(x), y(y) {}
+    };
+
+    std::vector<Segment> _body;
+    Direction _dir;
+    int _score;
+    bool _gameOver;
+    Segment _food;
+    
+    void spawnFood();
+    bool checkCollision();
 };
