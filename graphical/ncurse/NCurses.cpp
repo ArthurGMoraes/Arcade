@@ -10,20 +10,21 @@ NCurses::~NCurses() {
     if (_isInitialized) close();
 }
 
-// Initialisation de NCurses
 void NCurses::init() {
     _window = initscr();
     if (!_window) throw std::runtime_error("NCurses init failed");
     
-    start_color(); // Active les couleurs
-    curs_set(0);   // Cache le curseur
-    nodelay(stdscr, TRUE); // Mode non-bloquant
-    keypad(stdscr, TRUE);  // Active les touches spéciales
-    noecho();      // Désactive l'écho
-    timeout(100);  // Délai d'attente en ms
+    start_color();
+    init_pair(1, COLOR_BLUE, COLOR_BLACK);  // 'W' → Bleu
+    init_pair(2, COLOR_RED, COLOR_BLACK);   // 'O' → Rouge
+    init_pair(3, COLOR_GREEN, COLOR_BLACK); // 'H' → Vert
+    init_pair(4, COLOR_YELLOW, COLOR_BLACK);// 'S' → Jaune
     
-    // Initialise les couleurs (optionnel)
-    init_pair(1, COLOR_RED, COLOR_BLACK);
+    keypad(stdscr, TRUE);
+    nodelay(stdscr, TRUE);
+    noecho();
+    curs_set(0);
+    timeout(100);
     _isInitialized = true;
 }
 
@@ -71,7 +72,19 @@ bool NCurses::pollEvent(InputEvent& event) {
 // Dessin d'un caractère
 void NCurses::draw(int x, int y, char c) {
     if (!_isInitialized) return;
-    mvaddch(y, x, c);  // Attention : NCurses utilise (y, x) !
+
+    // Gestion des couleurs
+    switch(c) {
+        case '#': attron(COLOR_PAIR(1)); break;
+        case 'O': attron(COLOR_PAIR(2)); break;
+        case '+': attron(COLOR_PAIR(3)); break;
+        case '*': attron(COLOR_PAIR(4)); break;
+        case '"': attron(COLOR_PAIR(4)); break;
+
+    }
+
+    mvaddch(y, x, c); // NCurses utilise (y, x) → inversion ici
+    attroff(COLOR_PAIR(1)); // Réinitialisation
 }
 
 // Rafraîchissement de l'écran
