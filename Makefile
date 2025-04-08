@@ -12,6 +12,8 @@ LDFLAGS  = -ldl -lncurses
 RM       = rm -f
 MKDIR    = mkdir -p
 NAME     = arcade
+SFML_LIBS = -lsfml-graphics -lsfml-window -lsfml-system
+SDL_LIBS = -lSDL2 -lSDL2_ttf
 
 # ===== PATHS =====
 SRC_DIR   = core
@@ -22,16 +24,27 @@ INC_DIR   = include
 LIB_DIR   = lib
 
 # ===== SOURCES =====
-SRC_MAIN  = $(CORE_DIR)/arcade.cpp
+SRC_MAIN  = test_main.cpp
 SRC_CORE  = $(CORE_DIR)/Core.cpp $(CORE_DIR)/DLLoader.cpp
 SRC_NCURSE= $(GRAPH_DIR)/ncurse/NCurses.cpp
 SRC_SNAKE = $(GAMES_DIR)/Snake.cpp
+SRC_SFML = $(GRAPH_DIR)/SFML/SFML.cpp
+SRC_SDL = $(GRAPH_DIR)/sdl/SDL.cpp
 
 # ===== TARGETS =====
-all: $(NAME) $(LIB_DIR)/libncurse.so $(LIB_DIR)/libsnake.so
+all: $(NAME) $(LIB_DIR)/libncurse.so $(LIB_DIR)/libsnake.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
 
 $(NAME): $(SRC_MAIN) $(SRC_CORE)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(SFML_LIBS) $(SDL_LIBS)
+
+# Ajouter la règle pour SFML
+$(LIB_DIR)/libsfml.so: $(SRC_SFML)
+	@$(MKDIR) $(LIB_DIR)
+	$(CC) $(CFLAGS) -shared $< -o $@ $(SFML_LIBS)
+
+$(LIB_DIR)/libsdl.so: $(GRAPH_DIR)/sdl/SDL.cpp
+	@$(MKDIR) $(LIB_DIR)
+	$(CC) $(CFLAGS) -shared $< -o $@ $(SDL_LIBS)
 
 $(LIB_DIR)/libncurse.so: $(SRC_NCURSE)
 	@$(MKDIR) $(LIB_DIR)
