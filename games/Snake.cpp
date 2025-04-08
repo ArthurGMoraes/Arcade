@@ -57,29 +57,29 @@ void Snake::handleInput(int key) {
 }
 
 void Snake::render(IGraphic* graphic) {
-    // Dessiner les bordures
+    // Bordures avec le caractère 'W' pour SFML/NCurses
     for (int x = 0; x < 20; x++) {
-        graphic->draw(x, 0, '#');    // Bordure haute
-        graphic->draw(x, 19, '#');   // Bordure basse
+        graphic->draw(x, 0, '*');    // Bordure haute
+        graphic->draw(x, 19, '*');   // Bordure basse
     }
     for (int y = 0; y < 20; y++) {
-        graphic->draw(0, y, '#');    // Bordure gauche
-        graphic->draw(19, y, '#');   // Bordure droite
+        graphic->draw(0, y, '"');    // Bordure gauche
+        graphic->draw(19, y, '"');   // Bordure droite
     }
 
-    // Nourriture (ajustement des coordonnées)
-    graphic->draw(_food.x + 1, _food.y + 1, 'O');
+    // Nourriture
+    graphic->draw(_food.x, _food.y, 'O');
 
-    // Serpent (ajustement des coordonnées)
+    // Serpent
     for (size_t i = 0; i < _body.size(); ++i) {
-        char c = (i == 0) ? '#' : '*';
-        graphic->draw(_body[i].x + 1, _body[i].y + 1, c);
+        char c = (i == 0) ? '#' : '+'; // 'H'=Tête, 'S'=Corps
+        graphic->draw(_body[i].x, _body[i].y, c);
     }
 
     // Score
     std::string scoreText = "Score:" + std::to_string(_score);
     for (size_t i = 0; i < scoreText.size(); ++i) {
-        graphic->draw(i + 1, 20, scoreText[i]);
+        graphic->draw(i + 1, 20, scoreText[i]); // y=20 → en dessous du terrain
     }
 }
 
@@ -89,21 +89,32 @@ const std::string& Snake::getName() const { static std::string name = "snake"; r
 
 // Méthodes privées
 void Snake::spawnFood() {
-    _food.x = rand() % 20;
-    _food.y = rand() % 20;
+    // Générer entre 1 et 18 (évite les murs en 0 et 19)
+    _food.x = (rand() % 18) + 1;
+    _food.y = (rand() % 18) + 1;
+
+    // Vérifier que la nourriture n'apparaît pas sur le serpent
+    for (const auto& segment : _body) {
+        if (_food.x == segment.x && _food.y == segment.y) {
+            spawnFood(); // Régénérer si collision avec le serpent
+            return;
+        }
+    }
 }
 
 bool Snake::checkCollision() {
     const auto& head = _body[0];
     
-    // Murs
-    if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20)
+    // Collision avec les murs (x=0, x=19, y=0, y=19)
+    if (head.x < 1 || head.x >= 19 || head.y < 1 || head.y >= 19) {
         return true;
-        
+    }
+    
     // Auto-collision
     for (size_t i = 1; i < _body.size(); ++i) {
-        if (head.x == _body[i].x && head.y == _body[i].y)
+        if (head.x == _body[i].x && head.y == _body[i].y) {
             return true;
+        }
     }
     
     return false;
