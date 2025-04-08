@@ -8,7 +8,7 @@
 # ===== CONFIGURATION =====
 CC       = g++
 CFLAGS   = -W -Wall -Wextra -fPIC -std=c++17
-LDFLAGS  = -ldl -lncurses
+LDFLAGS  = -ldl -lncursesw
 RM       = rm -f
 MKDIR    = mkdir -p
 NAME     = arcade
@@ -22,14 +22,14 @@ INC_DIR   = include
 LIB_DIR   = lib
 
 # ===== SOURCES =====
-SRC_MAIN  = $(CORE_DIR)/arcade.cpp
+SRC_MAIN  = test_main.cpp
 SRC_CORE  = $(CORE_DIR)/Core.cpp $(CORE_DIR)/DLLoader.cpp
 SRC_NCURSE= $(GRAPH_DIR)/ncurse/NCurses.cpp
 SRC_SNAKE = $(GAMES_DIR)/Snake.cpp
 SRC_MINESWEEPER = $(GAMES_DIR)/Minesweeper.cpp
 
 # ===== TARGETS =====
-all: $(NAME) $(LIB_DIR)/libncurse.so $(LIB_DIR)/libsnake.so
+all: $(NAME) $(LIB_DIR)/libncurse.so $(LIB_DIR)/libminesweeper.so
 
 $(NAME): $(SRC_MAIN) $(SRC_CORE)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
@@ -38,7 +38,7 @@ $(LIB_DIR)/libncurse.so: $(SRC_NCURSE)
 	@$(MKDIR) $(LIB_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@ $(LDFLAGS)
 
-$(LIB_DIR)/libsnake.so: $(SRC_SNAKE)
+$(LIB_DIR)/libminesweeper.so: $(SRC_MINESWEEPER)
 	@$(MKDIR) $(LIB_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@
 

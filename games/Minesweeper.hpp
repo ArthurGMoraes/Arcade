@@ -8,14 +8,15 @@
 #include <iostream>
 
 /*
+----- OK -------
 9x9 map -> init map
 10 -> place bombs randomly
 manage mouse inputs
 */
 
-// place flags !!!!
-// timer
-// first cell check
+// place flags!
+// timer !!!!!!!!!!
+// first cell check!!
 
 
 
@@ -35,8 +36,9 @@ public:
     ~Minesweeper();
     void init() override;
     void update() override;
-    void handleInput(int key) override;
-    void handleMouseInput(int x, int y);
+    void handleInput(InputEvent& event) override;
+    // void handleMouseInput(int x, int y) override;
+    void render (IGraphic* graphic) override;
     int getScore() const override;
     bool isOver() const override;
     const std::string& getName() const override;

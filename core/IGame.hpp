@@ -15,7 +15,7 @@ public:
     
     virtual void init() = 0;
     virtual void update() = 0;
-    virtual void handleInput(int key) = 0;
+    virtual void handleInput(InputEvent& event) = 0; // STRUCT INSTEAD OF KEY
     virtual void render(IGraphic* graphic) = 0; // Ajouté ici
     virtual int getScore() const = 0;
     virtual bool isOver() const = 0;
