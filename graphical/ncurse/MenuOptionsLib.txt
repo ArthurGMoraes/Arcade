@@ -1,0 +1,3 @@
+NCurses
+SDL2
+SFML
