@@ -7,7 +7,7 @@
 int main() {
     try {
         // Charger NCurses
-        IGraphic* graphic = DLLoader<IGraphic>::load("./lib/libncurse.so", "createGraphic");
+        IGraphic* graphic = DLLoader<IGraphic>::load("./lib/libsfml.so", "createGraphic");
         graphic->init();
         // Après graphic->init()
 

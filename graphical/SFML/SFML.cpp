@@ -40,6 +40,18 @@ bool SFML::pollEvent(InputEvent& event) {
             event.pressed = true;
             return true;
         }
+        if (sfEvent.type == sf::Event::MouseButtonPressed) {
+            if (sfEvent.mouseButton.button == sf::Mouse::Left) {
+                event.key = InputEvent::BUTTON1;
+            } else {
+                event.key = InputEvent::UNKNOWN;
+            }
+
+            event.x = sfEvent.mouseButton.x / CELL_SIZE;
+            event.y = sfEvent.mouseButton.y / CELL_SIZE;
+            event.pressed = true;
+            return true;
+        }
     }
     return false;
 }

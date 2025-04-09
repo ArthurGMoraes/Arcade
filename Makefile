@@ -33,7 +33,7 @@ SRC_SFML = $(GRAPH_DIR)/SFML/SFML.cpp
 SRC_SDL = $(GRAPH_DIR)/sdl/SDL.cpp
 
 # ===== TARGETS =====
-all: $(NAME) $(LIB_DIR)/libncurse.so $(LIB_DIR)/libsnake.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
+all: $(NAME) $(LIB_DIR)/libncurse.so $(LIB_DIR)/libsnake.so $(LIB_DIR)/libminesweeper.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
 
 $(NAME): $(SRC_MAIN) $(SRC_CORE)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(SFML_LIBS) $(SDL_LIBS)
@@ -52,6 +52,10 @@ $(LIB_DIR)/libncurse.so: $(SRC_NCURSE)
 	$(CC) $(CFLAGS) -shared $< -o $@ $(LDFLAGS)
 
 $(LIB_DIR)/libsnake.so: $(SRC_SNAKE)
+	@$(MKDIR) $(LIB_DIR)
+	$(CC) $(CFLAGS) -shared $< -o $@
+
+$(LIB_DIR)/libminesweeper.so: $(SRC_MINESWEEPER)
 	@$(MKDIR) $(LIB_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@
 

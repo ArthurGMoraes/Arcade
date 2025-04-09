@@ -4,17 +4,17 @@
 
 Minesweeper::Minesweeper() : _score(0), over(false) {
     map = {
-        "***********",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "***********"
+        "###########",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "###########"
     };
     bombs.resize(9, std::vector<bool>(9, false));
     revealed.resize(9, std::vector<bool>(9, false));
@@ -77,17 +77,17 @@ void Minesweeper::init() {
     _score = 0;
     over = false;
     map = {
-        "***********",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "*         *",
-        "***********"
+        "###########",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "#         #",
+        "###########"
     };
     bombs.assign(9, std::vector<bool>(9, false));
     revealed.assign(9, std::vector<bool>(9, false));
@@ -97,14 +97,12 @@ void Minesweeper::init() {
 void Minesweeper::update() {
     for (int y = 0; y < 9; y++) {
         for (int x = 0; x < 9; x++) {
-            if (!revealed[x][y]) {
+            if (revealed[x][y]) {
+                int adjacent = countAdjacentMines(x, y);
+                map[y + 1][x + 1] = adjacent ? '0' + adjacent : '0';
                 if (bombs[x][y]) {
                     map[y + 1][x + 1] = 'X';
                 }
-            }
-            if (revealed[x][y]){
-                int adjacent = countAdjacentMines(x, y);
-                map[y + 1][x + 1] = adjacent ? '0' + adjacent : '0';
             }
         }
     }

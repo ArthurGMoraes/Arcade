@@ -29,6 +29,7 @@ void NCurses::init() {
     init_pair(2, COLOR_RED, COLOR_BLACK);   // 'O' → Rouge
     init_pair(3, COLOR_GREEN, COLOR_BLACK); // 'H' → Vert
     init_pair(4, COLOR_YELLOW, COLOR_BLACK);// 'S' → Jaune
+    init_pair(5, COLOR_BLACK, COLOR_BLACK);
 
     _isInitialized = true;
 }
@@ -97,7 +98,12 @@ void NCurses::draw(int x, int y, char c) {
         case '+': attron(COLOR_PAIR(3)); break;
         case '*': attron(COLOR_PAIR(4)); break;
         case '"': attron(COLOR_PAIR(4)); break;
-
+        case '0': attron(COLOR_PAIR(5)); break;
+        case 'X': attron(COLOR_PAIR(2)); break;
+        case '1': attron(COLOR_PAIR(3)); break;
+        case '2': attron(COLOR_PAIR(4)); break;
+        case '3': attron(COLOR_PAIR(2)); break;
+        case '4': attron(COLOR_PAIR(2)); break;
     }
 
     mvaddch(y, x, c); // NCurses utilise (y, x) → inversion ici

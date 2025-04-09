@@ -65,7 +65,20 @@ bool SDL::pollEvent(InputEvent& event) {
                 case SDLK_RIGHT:  event.key = InputEvent::RIGHT; break;
                 case SDLK_ESCAPE: event.key = InputEvent::ESCAPE; break;
                 default:          event.key = InputEvent::UNKNOWN;
+            } 
+            event.pressed = true;
+            return true;
+        } 
+
+        if (sdlEvent.type == SDL_MOUSEBUTTONDOWN) {
+            if (sdlEvent.button.button == SDL_BUTTON_LEFT) {
+                event.key = InputEvent::BUTTON1;
+            } else {
+                event.key = InputEvent::UNKNOWN;
             }
+
+            event.x = sdlEvent.button.x / CELL_SIZE;
+            event.y = sdlEvent.button.y / CELL_SIZE;
             event.pressed = true;
             return true;
         }
