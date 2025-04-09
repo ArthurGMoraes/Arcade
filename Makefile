@@ -8,7 +8,7 @@
 # ===== CONFIGURATION =====
 CC       = g++
 CFLAGS   = -W -Wall -Wextra -fPIC -std=c++17
-LDFLAGS  = -ldl -lncurses
+LDFLAGS  = -ldl -lncursesw
 RM       = rm -f
 MKDIR    = mkdir -p
 NAME     = arcade
@@ -28,6 +28,7 @@ SRC_MAIN  = test_main.cpp
 SRC_CORE  = $(CORE_DIR)/Core.cpp $(CORE_DIR)/DLLoader.cpp
 SRC_NCURSE= $(GRAPH_DIR)/ncurse/NCurses.cpp
 SRC_SNAKE = $(GAMES_DIR)/Snake.cpp
+SRC_MINESWEEPER = $(GAMES_DIR)/Minesweeper.cpp
 SRC_SFML = $(GRAPH_DIR)/SFML/SFML.cpp
 SRC_SDL = $(GRAPH_DIR)/sdl/SDL.cpp
 

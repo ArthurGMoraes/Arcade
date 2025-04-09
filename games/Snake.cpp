@@ -47,7 +47,8 @@ void Snake::update() {
     }
 }
 
-void Snake::handleInput(int key) {
+void Snake::handleInput(InputEvent& event) {
+    int key = event.key;
     switch(key) {
         case InputEvent::UP:    if (_dir != DOWN)  _dir = UP; break;
         case InputEvent::DOWN:  if (_dir != UP)    _dir = DOWN; break;

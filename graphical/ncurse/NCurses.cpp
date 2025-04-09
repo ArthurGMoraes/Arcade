@@ -14,23 +14,30 @@ void NCurses::init() {
     _window = initscr();
     if (!_window) throw std::runtime_error("NCurses init failed");
     
+    start_color(); // Active les couleurs
+    curs_set(0);   // Cache le curseur
+    nodelay(stdscr, TRUE); // Mode non-bloquant
+    keypad(stdscr, TRUE);  // Active les touches spéciales
+    noecho();      // Désactive l'écho
+    cbreak();
+    timeout(100);  // Délai d'attente en ms
+    
+    mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
+
     start_color();
     init_pair(1, COLOR_BLUE, COLOR_BLACK);  // 'W' → Bleu
     init_pair(2, COLOR_RED, COLOR_BLACK);   // 'O' → Rouge
     init_pair(3, COLOR_GREEN, COLOR_BLACK); // 'H' → Vert
     init_pair(4, COLOR_YELLOW, COLOR_BLACK);// 'S' → Jaune
-    
-    keypad(stdscr, TRUE);
-    nodelay(stdscr, TRUE);
-    noecho();
-    curs_set(0);
-    timeout(100);
+
     _isInitialized = true;
 }
 
 // Fermeture propre
 void NCurses::close() {
     if (_window) {
+        printf("\033[?1003l\n");
+        fflush(stdout);
         endwin();
         _window = nullptr;
     }
@@ -39,6 +46,7 @@ void NCurses::close() {
 
 // Récupération des événements
 bool NCurses::pollEvent(InputEvent& event) {
+    MEVENT ev;
     int ch = getch();
     if (ch == ERR) {
         event.pressed = false;
@@ -51,6 +59,15 @@ bool NCurses::pollEvent(InputEvent& event) {
         case KEY_DOWN:   event.key = InputEvent::DOWN; break;
         case KEY_LEFT:   event.key = InputEvent::LEFT; break;
         case KEY_RIGHT:  event.key = InputEvent::RIGHT; break;
+        case KEY_MOUSE:  
+            if(getmouse(&ev) == OK) {
+                if(ev.bstate & BUTTON1_CLICKED) {  
+                    event.key = InputEvent::BUTTON1;
+                    event.x = ev.x;
+                    event.y = ev.y;
+                }
+            }
+            break;
         case 27:         event.key = InputEvent::ESCAPE; break;
         case ' ':        event.key = InputEvent::SPACE; break;
         default:

@@ -20,7 +20,7 @@ void Core::run() {
         InputEvent event;
         if (_graphic->pollEvent(event)) {
             if (event.key == 27) break;  // Échap
-            _game->handleInput(event.key);
+            _game->handleInput(event);
         }
         _game->update();
         _graphic->clear();

@@ -7,7 +7,7 @@ public:
     Snake();
     void init() override;
     void update() override;
-    void handleInput(int key) override;
+    void handleInput(InputEvent& event) override; //!!
     void render (IGraphic* graphic) override;
     int getScore() const override;
     bool isOver() const override;

@@ -12,14 +12,14 @@ int main() {
         // Après graphic->init()
 
         // Charger Snake
-        IGame* game = DLLoader<IGame>::load("./lib/libsnake.so", "createGame");
+        IGame* game = DLLoader<IGame>::load("./lib/libminesweeper.so", "createGame");
         game->init();
 
         // Boucle de test
         while (!game->isOver()) {
             InputEvent event;
             if (graphic->pollEvent(event)) {
-                game->handleInput(event.key);
+                game->handleInput(event);
             }
             game->update();
             graphic->clear();
