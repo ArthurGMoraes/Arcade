@@ -122,9 +122,6 @@ int main() {
             if(input == 10) {
                 selection = false;
                 // Charger NCurses
-                graphic = DLLoader<IGraphic>::load("lib/libsfml.so" , "createGraphic");
-                graphic->init();
-                
             }
         } else {
             if(input == KEY_DOWN && selected2 < (countGame)) {
@@ -136,17 +133,16 @@ int main() {
             if(input == 10) {
                 ::clear();
                 // Charger Snake
-                //endwin();
+                endwin();
+                graphic = DLLoader<IGraphic>::load("lib/"+menuOptionsLib[selected1-1] , "createGraphic");
+                graphic->init();
                 game = DLLoader<IGame>::load("./lib/libsnake.so", "createGame");
                 game->init();
-
                
-                getch();
                 break;
             }
         }
     }
-    endwin();
 
         // Boucle de test
         while (!game->isOver()) {
