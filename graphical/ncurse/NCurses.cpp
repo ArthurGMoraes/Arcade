@@ -9,10 +9,9 @@
 #include "../../core/IGame.hpp"
 #include "../../core/IGraphic.hpp"
 #include <unistd.h>  // pour sleep()
-#include <iostream>
 
-using namespace std;
-namespace fs = std::filesystem;
+/*using namespace std;
+namespace fs = std::filesystem;*/
 
 NCurses::NCurses() : 
     _window(nullptr), 
@@ -25,7 +24,7 @@ NCurses::~NCurses() {
 
 void NCurses::init() {
   
-       _window = initscr();
+    _window = initscr();
     if (!_window) throw std::runtime_error("NCurses init failed");
     
     start_color(); // Active les couleurs
@@ -48,7 +47,7 @@ void NCurses::init() {
     _isInitialized = true;
   
   
-    auto getFilesFromDir = [](const std::string &dirPath) -> std::vector<std::string> {
+    /*auto getFilesFromDir = [](const std::string &dirPath) -> std::vector<std::string> {
         std::vector<std::string> files;
         try {
             for (const auto &entry : fs::directory_iterator(dirPath)) {
@@ -149,31 +148,6 @@ void NCurses::init() {
                 ::clear();
                 // load selected game
 
-                IGraphic* graphic = DLLoader<IGraphic>::load("./lib/libncurse.so", "createGraphic");
-                graphic->init();
-                // Après graphic->init()
-
-                // Charger Snake
-                IGame* game = DLLoader<IGame>::load("./games/libsnake.so", "createGame");
-                game->init();
-
-                // Boucle de test
-                while (!game->isOver()) {
-                    InputEvent event;
-                    if (graphic->pollEvent(event)) {
-                        game->handleInput(event.key);
-                    }
-                    game->update();
-                    graphic->clear();
-                    game->render(graphic);
-                    graphic->display();  // Rafraîchissement NCurses
-                    usleep(100000);  // ~10 FPS
-                }
-
-                // Cleanup
-                delete game;
-                graphic->close();
-                delete graphic;
 
                 mvprintw(3, 20, "You have selected option: %s - %s", menuOptionsLib[selected1-1].c_str(), menuOptionsGame[selected2-1].c_str());
 			    mvprintw(5, 30, "Press any key to return...");
@@ -181,7 +155,7 @@ void NCurses::init() {
             }
         }
     }
-    endwin();
+    endwin();*/
 }
 
 // Fermeture propre

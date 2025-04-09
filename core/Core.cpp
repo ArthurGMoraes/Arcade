@@ -18,7 +18,7 @@ void Core::loadGame(const std::string& path) {
 
 void Core::run() {
     while (true) {
-        _graphic->init();
+        //_graphic->init();
         InputEvent event;
         if (_graphic->pollEvent(event)) {
             if (event.key == 27) break;  // Échap
