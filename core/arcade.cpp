@@ -14,7 +14,7 @@ int main() {
     try {
         // Charger une lib graphique et un jeu (chemins relatifs/absolus)
         core.loadGraphic("./lib/libncurse.so");  // Adapte le chemin selon ton Makefile
-        core.loadGame("./games/libgames.so");
+        //core.loadGame("./games/libsnake.so");
         
         // Lancer la boucle principale
         core.run();

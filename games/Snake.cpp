@@ -116,10 +116,8 @@ bool Snake::checkCollision() {
         if (head.x == _body[i].x && head.y == _body[i].y) {
             return true;
         }
-    }
-    
-    return false;
 }
+
 
 extern "C" {
     IGame* createGame() {
