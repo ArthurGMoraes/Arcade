@@ -20,6 +20,6 @@ private:
     SDL_Renderer* _renderer;
     TTF_Font* _font;
     const int CELL_SIZE = 32;
-    const int WIDTH = 20 * CELL_SIZE;
-    const int HEIGHT = 20 * CELL_SIZE + 50; // +50px pour le score
+    const int WIDTH = 25 * CELL_SIZE;
+    const int HEIGHT = 25 * CELL_SIZE + 50; // +50px pour le score
 };

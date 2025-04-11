@@ -1,0 +1,11 @@
+- Raw pointers
+- make file build
+- minesweeper timer
+- minesweeper mine flags ant count
+- change libs at runtime
+- documentation
+- menus
+- name field menus
+- next graphic
+- next game
+- restart
