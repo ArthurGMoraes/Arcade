@@ -22,6 +22,7 @@ GAMES_DIR = games
 GRAPH_DIR = graphical
 INC_DIR   = include
 LIB_DIR   = lib
+GAMESSO_DIR = gamesSo
 
 # ===== SOURCES =====
 SRC_MAIN  = test_main.cpp
@@ -33,7 +34,7 @@ SRC_SFML = $(GRAPH_DIR)/SFML/SFML.cpp
 SRC_SDL = $(GRAPH_DIR)/sdl/SDL.cpp
 
 # ===== TARGETS =====
-all: $(NAME) $(LIB_DIR)/libncurse.so $(LIB_DIR)/libsnake.so $(LIB_DIR)/libminesweeper.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
+all: $(NAME) $(LIB_DIR)/libncurse.so $(GAMESSO_DIR)/libsnake.so $(GAMESSO_DIR)/libminesweeper.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
 
 $(NAME): $(SRC_MAIN) $(SRC_CORE)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(SFML_LIBS) $(SDL_LIBS)
@@ -51,12 +52,12 @@ $(LIB_DIR)/libncurse.so: $(SRC_NCURSE)
 	@$(MKDIR) $(LIB_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@ $(LDFLAGS)
 
-$(LIB_DIR)/libsnake.so: $(SRC_SNAKE)
-	@$(MKDIR) $(LIB_DIR)
+$(GAMESSO_DIR)/libsnake.so: $(SRC_SNAKE)
+	@$(MKDIR) $(GAMESSO_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@
 
-$(LIB_DIR)/libminesweeper.so: $(SRC_MINESWEEPER)
-	@$(MKDIR) $(LIB_DIR)
+$(GAMESSO_DIR)/libminesweeper.so: $(SRC_MINESWEEPER)
+	@$(MKDIR) $(GAMESSO_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@
 
 clean:
@@ -65,6 +66,9 @@ clean:
 fclean: clean
 	$(RM) $(NAME) $(LIB_DIR)/*.so
 	@rmdir $(LIB_DIR) 2>/dev/null || true
+
+	$(RM) $(NAME) $(GAMESSO_DIR)/*.so
+	@rmdir $(GAMESSO_DIR) 2>/dev/null || true
 
 re: fclean all
 

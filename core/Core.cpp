@@ -61,7 +61,7 @@ void Core::run() {
             };
 
             std::vector<std::string> menuOptionsLib = getFilesFromDir("lib/");
-            std::vector<std::string> menuOptionsGame = getFilesFromDir("games/");
+            std::vector<std::string> menuOptionsGame = getFilesFromDir("gamesSo/");
             int countLib = menuOptionsLib.size();
             int countGame = menuOptionsGame.size();
 
@@ -146,7 +146,7 @@ void Core::run() {
                         endwin();
                         graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1-1] , "createGraphic");
                         graphic->init();
-                        game = DLLoader<IGame>::load("games/" + menuOptionsGame[selected2 - 1], "createGame");
+                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "createGame");
                         game->init();
                
                         break;
