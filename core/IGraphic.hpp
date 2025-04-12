@@ -4,7 +4,7 @@
 struct InputEvent {
     enum InputKey {
         UP, DOWN, LEFT, RIGHT,
-        ESCAPE, SPACE, BUTTON1, UNKNOWN
+        ESCAPE, SPACE, BUTTON1, BUTTON2, UNKNOWN
     };
     
     InputKey key;

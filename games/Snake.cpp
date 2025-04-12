@@ -117,9 +117,9 @@ bool Snake::checkCollision() {
             return true;
         }
     }
-    
     return false;
 }
+
 
 extern "C" {
     IGame* createGame() {

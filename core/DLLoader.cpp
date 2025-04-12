@@ -6,6 +6,8 @@
 */
 
 #include "DLLoader.hpp"
+#include "IGraphic.hpp"
+#include "IGame.hpp"
 
 template <typename T>
 T* DLLoader<T>::load(const std::string& path, const std::string& entryPoint)
