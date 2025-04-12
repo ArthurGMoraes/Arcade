@@ -75,7 +75,6 @@ void Core::run() {
                 maxOptionLengthGame = std::max(maxOptionLengthGame, (int)opt.length());
             }
 
-
             int input;
             input = getch();
             int selected1 = 1;
@@ -87,6 +86,7 @@ void Core::run() {
             int y = 5;
             int x1 = 5;
             int x2 = x1 + largura + 5;
+            int x3 = x1 + largura + 10;
 
             while(input != 'q') {
                 clear();
@@ -131,7 +131,6 @@ void Core::run() {
                     }
                     if(input == 10) {
                         selection = false;
-                        // Charger NCurses
                     }
                 } else {
                     if(input == KEY_DOWN && selected2 < (countGame)) {
@@ -142,13 +141,12 @@ void Core::run() {
                     }
                     if(input == 10) {
                         ::clear();
-                        // Charger Snake
+                        // Charger
                         endwin();
                         graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1-1] , "createGraphic");
                         graphic->init();
                         game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "createGame");
                         game->init();
-               
                         break;
                     }
                 }
@@ -170,12 +168,51 @@ void Core::run() {
                 graphic->display();  // Rafraîchissement NCurses
                 usleep(100000);  // ~10 FPS
             }
-        
 
+            while(input != 'e') {
+                WINDOW *quad3 = newwin(altura - 5, largura + 10, y, x3);
+                box(quad3, 0, 0);
+
+                mvwprintw(quad3, 1, 3, "You lost!");
+                int i = 0;
+                mvwprintw(quad3, i + 2, 5, "Press R to restart game");
+                i++;
+                mvwprintw(quad3, i + 2, 5, "Press E to Quit");
+
+                refresh();
+                wrefresh(quad3);
+                input = getch();
+
+                if(input == 'r') {
+                    ::clear();
+                    // Charger
+                    endwin();
+                    graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1-1] , "createGraphic");
+                    graphic->init();
+                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "createGame");
+                    game->init();
+                    while (!game->isOver()) {
+                        InputEvent event;
+                        if (graphic->pollEvent(event)) {
+                            game->handleInput(event);
+                        }
+                        game->update();
+                        graphic->clear();
+                        game->render(graphic);
+                        graphic->display();  // Rafraîchissement NCurses
+                        usleep(100000);  // ~10 FPS
+                    }
+                }
+
+                if(input == 'e') {
+                    break;
+                }
+            }
             // Cleanup
             delete game;
             graphic->close();
             delete graphic;
+
         }
 
     } catch (const std::exception& e) {
