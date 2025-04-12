@@ -42,7 +42,7 @@ void NCurses::init() {
     init_pair(2, COLOR_RED, COLOR_BLACK);   // 'O' → Rouge
     init_pair(3, COLOR_GREEN, COLOR_BLACK); // 'H' → Vert
     init_pair(4, COLOR_YELLOW, COLOR_BLACK);// 'S' → Jaune
-    init_pair(5, COLOR_BLACK, COLOR_BLACK);
+    init_pair(5, COLOR_WHITE, COLOR_BLACK);
 
     _isInitialized = true;
 }
@@ -75,11 +75,16 @@ bool NCurses::pollEvent(InputEvent& event) {
         case KEY_RIGHT:  event.key = InputEvent::RIGHT; break;
         case KEY_MOUSE:  
             if(getmouse(&ev) == OK) {
-                if(ev.bstate & BUTTON1_CLICKED) {  
+                if(ev.bstate & BUTTON3_CLICKED) {  
+                    event.key = InputEvent::BUTTON2;
+                    event.x = ev.x;
+                    event.y = ev.y;
+                } else if((ev.bstate & BUTTON1_CLICKED)) {  
                     event.key = InputEvent::BUTTON1;
                     event.x = ev.x;
                     event.y = ev.y;
                 }
+                
             }
             break;
         case 27:         event.key = InputEvent::ESCAPE; break;

@@ -43,8 +43,8 @@ bool SFML::pollEvent(InputEvent& event) {
         if (sfEvent.type == sf::Event::MouseButtonPressed) {
             if (sfEvent.mouseButton.button == sf::Mouse::Left) {
                 event.key = InputEvent::BUTTON1;
-            } else {
-                event.key = InputEvent::UNKNOWN;
+            } else if(sfEvent.mouseButton.button == sf::Mouse::Right) {
+                event.key = InputEvent::BUTTON2;
             }
 
             event.x = sfEvent.mouseButton.x / CELL_SIZE;

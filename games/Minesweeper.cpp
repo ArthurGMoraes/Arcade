@@ -59,6 +59,8 @@ void Minesweeper::reveal(int x, int y) {
         return;
     }
 
+    if (map [y + 1][x + 1] == '?')
+        flags++;
     int adjacent = countAdjacentMines(x, y);
     map[y + 1][x + 1] = adjacent ? '0' + adjacent : ' ';
     _score += 10;
@@ -115,9 +117,26 @@ void Minesweeper::update() {
     }
 }
 
+void Minesweeper::placeFlag(int x, int y)
+{
+    if (x < 0 || x >= 9 || y < 0 || y >= 9 || revealed[x][y] || flags == 0) return;
+    if (map[y+1][x+1] == '?'){
+        map[y+1][x+1] = ' ';
+        flags++;
+    } else if (map[y+1][x+1] == ' ') {
+        map[y+1][x+1] = '?';
+        flags--;
+    }
+}
+
 void Minesweeper::handleInput(InputEvent& event) {
     if(event.key == InputEvent::BUTTON1)
+    {
         reveal((event.x - 1), (event.y - 1));
+    } else if(event.key == InputEvent::BUTTON2){
+        placeFlag((event.x - 1), (event.y - 1));
+    }
+
 }
 
 // void Minesweeper::handleMouseInput(int x, int y) {
@@ -143,10 +162,26 @@ void Minesweeper::render(IGraphic* graphic) {
             graphic->draw(x, y, map[y][x]);
         }
     }
+
+    //score
     std::string str = std::to_string(_score);
-    graphic->draw(18, 20, (str[0]));
-    graphic->draw(19, 20, (str[1]));
-    graphic->draw(20, 20, (str[2]));
+    str = std::string(3 - str.size(), '0') + str; 
+    int startX = 18;
+    int y = 20;
+
+    for (size_t i = 0; i < str.size(); ++i) {
+        graphic->draw(startX + i, y, str[i]);
+    }
+
+    //flags
+    str = std::to_string(flags);
+    str = std::string(2 - str.size(), '0') + str; 
+    startX = 19;
+    y = 22;
+
+    for (size_t i = 0; i < str.size(); ++i) {
+        graphic->draw(startX + i, y, str[i]);
+    }
 }
 
 extern "C" {

@@ -73,8 +73,8 @@ bool SDL::pollEvent(InputEvent& event) {
         if (sdlEvent.type == SDL_MOUSEBUTTONDOWN) {
             if (sdlEvent.button.button == SDL_BUTTON_LEFT) {
                 event.key = InputEvent::BUTTON1;
-            } else {
-                event.key = InputEvent::UNKNOWN;
+            } else if(sdlEvent.button.button == SDL_BUTTON_RIGHT){
+                event.key = InputEvent::BUTTON2;
             }
 
             event.x = sdlEvent.button.x / CELL_SIZE;

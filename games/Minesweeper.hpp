@@ -26,6 +26,7 @@ private:
     std::vector<std::string> map;
     std::vector<std::vector<bool>> bombs;
     std::vector<std::vector<bool>> revealed;
+    int flags = 10;
     bool over;
     void placeMines();
     int countAdjacentMines(int x, int y);
@@ -42,5 +43,6 @@ public:
     int getScore() const override;
     bool isOver() const override;
     const std::string& getName() const override;
+    void placeFlag(int x, int y);
     // void displayBoard() const;
 };
