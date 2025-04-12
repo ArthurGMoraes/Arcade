@@ -59,6 +59,8 @@ void Minesweeper::reveal(int x, int y) {
         return;
     }
 
+    if (map [y + 1][x + 1] == '?')
+        flags++;
     int adjacent = countAdjacentMines(x, y);
     map[y + 1][x + 1] = adjacent ? '0' + adjacent : ' ';
     _score += 10;
@@ -117,7 +119,7 @@ void Minesweeper::update() {
 
 void Minesweeper::placeFlag(int x, int y)
 {
-    if (x < 0 || x >= 9 || y < 0 || y >= 9 || revealed[x][y]) return;
+    if (x < 0 || x >= 9 || y < 0 || y >= 9 || revealed[x][y] || flags == 0) return;
     if (map[y+1][x+1] == '?'){
         map[y+1][x+1] = ' ';
         flags++;
