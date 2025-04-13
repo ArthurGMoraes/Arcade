@@ -25,7 +25,7 @@ LIB_DIR   = lib
 GAMESSO_DIR = gamesSo
 
 # ===== SOURCES =====
-SRC_MAIN  = test_main.cpp
+SRC_MAIN  = main.cpp
 SRC_CORE  = $(CORE_DIR)/Core.cpp $(CORE_DIR)/DLLoader.cpp
 SRC_NCURSE= $(GRAPH_DIR)/ncurse/NCurses.cpp
 SRC_SNAKE = $(GAMES_DIR)/Snake.cpp
@@ -35,6 +35,12 @@ SRC_SDL = $(GRAPH_DIR)/sdl/SDL.cpp
 
 # ===== TARGETS =====
 all: $(NAME) $(LIB_DIR)/libncurse.so $(GAMESSO_DIR)/libsnake.so $(GAMESSO_DIR)/libminesweeper.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
+
+#core: $(NAME)
+
+# graphicals:$(LIB_DIR)/libncurse.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
+
+# games: $(GAMESSO_DIR)/libsnake.so $(GAMESSO_DIR)/libminesweeper.so
 
 $(NAME): $(SRC_MAIN) $(SRC_CORE)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(SFML_LIBS) $(SDL_LIBS)
