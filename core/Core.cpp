@@ -68,8 +68,8 @@ void Core::run(const std::string& lib) {
                 for (auto& opt : menuOptionsGame) maxOptionLengthGame = std::max(maxOptionLengthGame, (int)opt.length());
 
                 input = getch();
-                selected1 = 0;
-                selected2 = 0;
+                selected1 = 1;
+                selected2 = 1;
                 bool selection = true;
 
                 while (input != 'q') {
@@ -87,9 +87,9 @@ void Core::run(const std::string& lib) {
                         mvwprintw(quad2, i + 2, 5, "%s", menuOptionsGame[i].c_str());
 
                     if (selection && selected1 > 0 && selected1 <= countLib)
-                        mvwchgat(quad1, selected1 + 2, 5, maxOptionLengthLib, A_STANDOUT, 1, NULL);
+                        mvwchgat(quad1, selected1 + 1, 5, maxOptionLengthLib, A_STANDOUT, 1, NULL);
                     else if (!selection && selected2 > 0 && selected2 <= countGame)
-                        mvwchgat(quad2, selected2 + 2, 5, maxOptionLengthGame, A_STANDOUT, 1, NULL);
+                        mvwchgat(quad2, selected2 + 1, 5, maxOptionLengthGame, A_STANDOUT, 1, NULL);
 
                     refresh(); wrefresh(quad1); wrefresh(quad2);
                     input = getch();
@@ -107,6 +107,8 @@ void Core::run(const std::string& lib) {
                             graphic->init();
                             game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "createGame");
                             game->init();
+                            selected1--;
+                            selected2--;
                             break;
                         }
                         if (input == 'q') {
