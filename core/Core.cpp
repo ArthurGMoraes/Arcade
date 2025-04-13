@@ -116,7 +116,6 @@ void Core::run() {
                     }   
                 }
 
-                //mvprintw(30, 100, "%i", input);
                 refresh();
                 wrefresh(quad1);
                 wrefresh(quad2);
@@ -169,11 +168,11 @@ void Core::run() {
                 usleep(100000);  // ~10 FPS
             }
 
+
             while(input != 'e') {
                 WINDOW *quad3 = newwin(altura - 5, largura + 10, y, x3);
                 box(quad3, 0, 0);
 
-                mvwprintw(quad3, 1, 3, "You lost!");
                 int i = 0;
                 mvwprintw(quad3, i + 2, 5, "Press R to restart game");
                 i++;
@@ -212,6 +211,7 @@ void Core::run() {
             delete game;
             graphic->close();
             delete graphic;
+            
 
         }
 
