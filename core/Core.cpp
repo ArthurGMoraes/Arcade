@@ -4,6 +4,7 @@
 ** File description:
 ** core
 */
+
 #include "Core.hpp"
 #include "DLLoader.hpp"
 #include "../graphical/ncurse/NCurses.hpp"
@@ -16,6 +17,9 @@
 #include <filesystem>
 #include <vector>
 #include "IGame.hpp"
+#include <SFML/Graphics.hpp>
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_ttf.h>
 
 namespace fs = std::filesystem;
 
@@ -27,134 +31,233 @@ void Core::loadGame(const std::string& path) {
     _game.reset(DLLoader<IGame>::load(path.c_str(), "createGame"));
 }
 
-void Core::run() {
+std::vector<std::string> getFilesFromDir(const std::string& dirPath) {
+    std::vector<std::string> files;
+    try {
+        for (const auto& entry : fs::directory_iterator(dirPath)) {
+            if (entry.is_regular_file()) {
+                std::string filename = entry.path().filename().string();
+                if (filename.size() >= 3 && filename.substr(filename.size() - 3) == ".so") {
+                    files.push_back(filename);
+                }
+            }
+        }
+    } catch (const fs::filesystem_error& e) {
+        std::cerr << "Erro acessando " << dirPath << ": " << e.what() << std::endl;
+    }
+    return files;
+}
+
+void Core::run(const std::string& lib) {
     try {
         while (true) {
             IGraphic* graphic;
             IGame* game;
+            int input, selected1, selected2;
+            int altura = 10, largura = 20, y = 5, x1 = 5, x2 = x1 + largura + 5;
 
-            WINDOW* _window;
-            _window = initscr();
+            auto menuOptionsLib = getFilesFromDir("lib/");
+            auto menuOptionsGame = getFilesFromDir("gamesSo/");
 
-            initscr();              // Inicia o ncurses
-            cbreak();               // Desabilita o buffering da linha (input imediato)
-            noecho();               // Não mostrar os caracteres digitados
-            keypad(stdscr, TRUE);   // Habilita a leitura de teclas especiais como KEY_UP, KEY_DOWN
+            if (lib == "ncurses") {
+                initscr(); cbreak(); noecho(); keypad(stdscr, TRUE);
+                int countLib = menuOptionsLib.size();
+                int countGame = menuOptionsGame.size();
+                int maxOptionLengthLib = 0, maxOptionLengthGame = 0;
+                for (auto& opt : menuOptionsLib) maxOptionLengthLib = std::max(maxOptionLengthLib, (int)opt.length());
+                for (auto& opt : menuOptionsGame) maxOptionLengthGame = std::max(maxOptionLengthGame, (int)opt.length());
 
+                input = getch();
+                selected1 = 0;
+                selected2 = 0;
+                bool selection = true;
 
-            auto getFilesFromDir = [](const std::string &dirPath) -> std::vector<std::string> {
-                std::vector<std::string> files;
-                try {
-                    for (const auto &entry : fs::directory_iterator(dirPath)) {
+                while (input != 'q') {
+                    clear();
+                    WINDOW* quad1 = newwin(altura, largura, y, x1);
+                    WINDOW* quad2 = newwin(altura, largura, y, x2);
 
-                        if (entry.is_regular_file()) {
-                            std::string filename = entry.path().filename().string();
-                            if (filename.size() >= 3 && filename.substr(filename.size() - 3) == ".so") {
-                                files.push_back(filename);
+                    box(quad1, 0, 0); box(quad2, 0, 0);
+                    mvwprintw(quad1, 1, 3, "Lib Options");
+                    for (int i = 0; i < countLib; i++)
+                        mvwprintw(quad1, i + 2, 5, "%s", menuOptionsLib[i].c_str());
+
+                    mvwprintw(quad2, 1, 3, "Games");
+                    for (int i = 0; i < countGame; i++)
+                        mvwprintw(quad2, i + 2, 5, "%s", menuOptionsGame[i].c_str());
+
+                    if (selection && selected1 > 0 && selected1 <= countLib)
+                        mvwchgat(quad1, selected1 + 2, 5, maxOptionLengthLib, A_STANDOUT, 1, NULL);
+                    else if (!selection && selected2 > 0 && selected2 <= countGame)
+                        mvwchgat(quad2, selected2 + 2, 5, maxOptionLengthGame, A_STANDOUT, 1, NULL);
+
+                    refresh(); wrefresh(quad1); wrefresh(quad2);
+                    input = getch();
+
+                    if (selection) {
+                        if (input == KEY_DOWN && selected1 < countLib) selected1++;
+                        if (input == KEY_UP && selected1 > 0) selected1--;
+                        if (input == 10) selection = false;
+                    } else {
+                        if (input == KEY_DOWN && selected2 < countGame) selected2++;
+                        if (input == KEY_UP && selected2 > 0) selected2--;
+                        if (input == 10) {
+                            endwin();
+                            graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1-1] , "createGraphic");
+                            graphic->init();
+                            game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "createGame");
+                            game->init();
+                            break;
+                        }
+                        if (input == 'q') {
+                            endwin();
+                            break;
+                        }
+                    }
+                }
+            } else if (lib == "sfml") {
+                sf::RenderWindow window(sf::VideoMode(1920, 1080), "SFML Menu");
+                sf::Font font;
+                if (!font.loadFromFile("arial.ttf")) {
+                    std::cerr << "Erro ao carregar fonte 'arial.ttf'\n";
+                    return;
+                }
+
+                selected1 = 0, selected2 = 0;
+                bool selection = true;
+
+                while (window.isOpen()) {
+                    sf::Event event;
+                    while (window.pollEvent(event)) {
+                        if (event.type == sf::Event::Closed)
+                            window.close();
+                        if (event.type == sf::Event::KeyPressed) {
+                            if (selection) {
+                                if (event.key.code == sf::Keyboard::Down && selected1 < (int)menuOptionsLib.size() - 1) selected1++;
+                                if (event.key.code == sf::Keyboard::Up && selected1 > 0) selected1--;
+                                if (event.key.code == sf::Keyboard::Enter) selection = false;
+                            } else {
+                                if (event.key.code == sf::Keyboard::Down && selected2 < (int)menuOptionsGame.size() - 1) selected2++;
+                                if (event.key.code == sf::Keyboard::Up && selected2 > 0) selected2--;
+                                if (event.key.code == sf::Keyboard::Enter) {
+                                    window.close();
+                                    graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
+                                    graphic->init();
+                                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                                    game->init();
+                                    break;
+                                }
+                            }
+                            if (event.key.code == sf::Keyboard::Q) window.close();
+                        }
+                    }
+
+                    window.clear(sf::Color::Black);
+                    sf::Text libTitle("Lib Options", font, 20); libTitle.setPosition(50, 30); window.draw(libTitle);
+                    for (size_t i = 0; i < menuOptionsLib.size(); i++) {
+                        sf::Text opt(menuOptionsLib[i], font, 18);
+                        opt.setPosition(50, 60 + i * 25);
+                        opt.setFillColor((selection && (int)i == selected1) ? sf::Color::Yellow : sf::Color::White);
+                        window.draw(opt);
+                    }
+
+                    sf::Text gameTitle("Games", font, 20); gameTitle.setPosition(400, 30); window.draw(gameTitle);
+                    for (size_t i = 0; i < menuOptionsGame.size(); i++) {
+                        sf::Text opt(menuOptionsGame[i], font, 18);
+                        opt.setPosition(400, 60 + i * 25);
+                        opt.setFillColor((!selection && (int)i == selected2) ? sf::Color::Yellow : sf::Color::White);
+                        window.draw(opt);
+                    }
+
+                    window.display();
+                }     
+            } else if (lib == "sdl2") {
+                if (SDL_Init(SDL_INIT_VIDEO) < 0 || TTF_Init() < 0) {
+                    std::cerr << "Erro ao inicializar SDL2: " << SDL_GetError() << "\n";
+                    return;
+                }
+        
+                SDL_Window* window = SDL_CreateWindow("SDL2 Menu",
+                SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 1920, 1080, SDL_WINDOW_SHOWN);
+                SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+        
+                TTF_Font* font = TTF_OpenFont("arial.ttf", 20);
+                if (!font) {
+                    std::cerr << "Erro ao carregar fonte: " << TTF_GetError() << "\n";
+                    SDL_DestroyRenderer(renderer);
+                    SDL_DestroyWindow(window);
+                    SDL_Quit();
+                    return;
+                }
+        
+                selected1 = 0, selected2 = 0;
+                bool selection = true;
+                bool running = true;
+        
+                SDL_Event event;
+                while (running) {
+                    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+                    SDL_RenderClear(renderer);
+        
+                    auto drawText = [&](const std::string& text, int x, int y, SDL_Color color) {
+                        SDL_Surface* surface = TTF_RenderText_Solid(font, text.c_str(), color);
+                        SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+                        SDL_Rect dst = { x, y, surface->w, surface->h };
+                        SDL_RenderCopy(renderer, texture, NULL, &dst);
+                        SDL_FreeSurface(surface);
+                        SDL_DestroyTexture(texture);
+                    };
+        
+                    drawText("Lib Options", 50, 30, { 255, 255, 255, 255 });
+                    for (size_t i = 0; i < menuOptionsLib.size(); ++i) {
+                        SDL_Color color = (selection && (int)i == selected1) ? SDL_Color{ 255, 255, 0, 255 } : SDL_Color{ 255, 255, 255, 255 };
+                        drawText(menuOptionsLib[i], 50, 60 + (int)i * 25, color);
+                    }
+        
+                    drawText("Games", 400, 30, { 255, 255, 255, 255 });
+                    for (size_t i = 0; i < menuOptionsGame.size(); ++i) {
+                        SDL_Color color = (!selection && (int)i == selected2) ? SDL_Color{ 255, 255, 0, 255 } : SDL_Color{ 255, 255, 255, 255 };
+                        drawText(menuOptionsGame[i], 400, 60 + (int)i * 25, color);
+                    }
+        
+                    SDL_RenderPresent(renderer);
+
+                    while (SDL_PollEvent(&event)) {
+                        if (event.type == SDL_QUIT) running = false;
+                        if (event.type == SDL_KEYDOWN) {
+                            SDL_Keycode key = event.key.keysym.sym;
+                            if (key == SDLK_q) {
+                                TTF_CloseFont(font);
+                                SDL_DestroyRenderer(renderer);
+                                SDL_DestroyWindow(window);
+                                TTF_Quit();
+                                SDL_Quit();
+                                running = false;
+                            }    
+                            if (selection) {
+                                if (key == SDLK_DOWN && selected1 < (int)menuOptionsLib.size() - 1) selected1++;
+                                if (key == SDLK_UP && selected1 > 0) selected1--;
+                                if (key == SDLK_RETURN) selection = false;
+                            } else {
+                                if (key == SDLK_DOWN && selected2 < (int)menuOptionsGame.size() - 1) selected2++;
+                                if (key == SDLK_UP && selected2 > 0) selected2--;
+                                if (key == SDLK_RETURN) {
+                                    TTF_CloseFont(font);
+                                    SDL_DestroyRenderer(renderer);
+                                    SDL_DestroyWindow(window);
+                                    TTF_Quit();
+                                    SDL_Quit();
+                                    graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
+                                    graphic->init();
+                                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 ], "createGame");
+                                    running = false;
+                                }
                             }
                         }
                     }
-                } catch (const fs::filesystem_error &e) {
-                    std::cerr << "Error accessing " << dirPath << ": " << e.what() << std::endl;
+        
+                    
                 }
-                return files;
-            };
-
-            std::vector<std::string> menuOptionsLib = getFilesFromDir("lib/");
-            std::vector<std::string> menuOptionsGame = getFilesFromDir("gamesSo/");
-            int countLib = menuOptionsLib.size();
-            int countGame = menuOptionsGame.size();
-
-            int maxOptionLengthLib = 0;
-            for (const auto &opt : menuOptionsLib) {
-                maxOptionLengthLib = std::max(maxOptionLengthLib, (int)opt.length());
-            }
-
-            int maxOptionLengthGame = 0;
-            for (const auto &opt : menuOptionsGame) {
-                maxOptionLengthGame = std::max(maxOptionLengthGame, (int)opt.length());
-            }
-
-            int input;
-            input = getch();
-            int selected1 = 1;
-            int selected2 = 1;
-            bool selection = true;
-
-            int altura = 10;
-            int largura = 20;
-            int y = 5;
-            int x1 = 5;
-            int x2 = x1 + largura + 5;
-            int x3 = x1 + largura + 10;
-
-            while(input != 'q') {
-                clear();
-                WINDOW *quad1 = newwin(altura, largura, y, x1);
-                WINDOW *quad2 = newwin(altura, largura, y, x2);
-
-                box(quad1, 0, 0);
-                box(quad2, 0, 0);
-
-                mvwprintw(quad1, 1, 3, "Lib Options");
-                for(int i = 0; i < countLib; i++) {
-                    mvwprintw(quad1, i + 2, 5, "%s", menuOptionsLib[i].c_str());
-                }
-
-                mvwprintw(quad2, 1, 3, "Games");
-                for(int i = 0; i < countGame; i++) {
-                    mvwprintw(quad2, i + 2, 5, "%s", menuOptionsGame[i].c_str());
-                }
-
-                if(selection) {
-                    if(selected1 > 0 && selected1 < (countLib + 1)) {
-                        mvwchgat(quad1, selected1+1, 5, maxOptionLengthLib, A_STANDOUT, 1, NULL);
-                    }
-                } else {
-                    if(selected2 > 0 && selected2 < (countGame + 1)) {
-                        mvwchgat(quad2, selected2+1, 5, maxOptionLengthGame, A_STANDOUT, 1, NULL);
-                    }   
-                }
-
-                //mvprintw(30, 100, "%i", input);
-                refresh();
-                wrefresh(quad1);
-                wrefresh(quad2);
-                input = getch();
-
-                if(selection) {
-                    if(input == KEY_DOWN && selected1 < (countLib)) {
-                        selected1++;
-                    }
-                    if(input == KEY_UP && selected1 > 1) {
-                        selected1--;
-                    }
-                    if(input == 10) {
-                        selection = false;
-                    }
-                } else {
-                    if(input == KEY_DOWN && selected2 < (countGame)) {
-                        selected2++;
-                    }
-                    if(input == KEY_UP && selected2 > 1) {
-                        selected2--;
-                    }
-                    if(input == 10) {
-                        ::clear();
-                        // Charger
-                        endwin();
-                        graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1-1] , "createGraphic");
-                        graphic->init();
-                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "createGame");
-                        game->init();
-                        break;
-                    }
-                }
-            }
-
-            if (input == 'q') {
-                endwin();
-                break;
             }
 
             while (!game->isOver()) {
@@ -165,30 +268,30 @@ void Core::run() {
                 game->update();
                 graphic->clear();
                 game->render(graphic);
-                graphic->display();  // Rafraîchissement NCurses
-                usleep(100000);  // ~10 FPS
+                graphic->display();
+                usleep(100000);
             }
 
             while(input != 'e') {
-                WINDOW *quad3 = newwin(altura - 5, largura + 10, y, x3);
+                WINDOW *quad3 = newwin(altura - 5, largura + 10, y, x2);
                 box(quad3, 0, 0);
-
                 int i = 0;
                 mvwprintw(quad3, i + 2, 5, "Press R to restart game");
                 i++;
                 mvwprintw(quad3, i + 2, 5, "Press E to Quit");
-
                 refresh();
                 wrefresh(quad3);
                 input = getch();
 
                 if(input == 'r') {
                     ::clear();
-                    // Charger
                     endwin();
-                    graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1-1] , "createGraphic");
+                    delete game;
+                    graphic->close();
+                    delete graphic;
+                    graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
                     graphic->init();
-                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "createGame");
+                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
                     game->init();
                     while (!game->isOver()) {
                         InputEvent event;
@@ -198,8 +301,8 @@ void Core::run() {
                         game->update();
                         graphic->clear();
                         game->render(graphic);
-                        graphic->display();  // Rafraîchissement NCurses
-                        usleep(100000);  // ~10 FPS
+                        graphic->display();
+                        usleep(100000);
                     }
                 }
 
@@ -207,21 +310,13 @@ void Core::run() {
                     break;
                 }
             }
-            // Cleanup
             delete game;
             graphic->close();
             delete graphic;
-
         }
-
     } catch (const std::exception& e) {
         std::cerr << "Erreur: " << e.what() << std::endl;
         return;
     }
     return;
-}
-
-void printMenu()
-{
-    
 }

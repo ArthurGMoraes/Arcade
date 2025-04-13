@@ -19,5 +19,5 @@ private:
 public:
     void loadGraphic(const std::string& path);
     void loadGame(const std::string& path);
-    void run();
+    void run(const std::string& lib);
 };
