@@ -36,11 +36,11 @@ SRC_SDL = $(GRAPH_DIR)/sdl/SDL.cpp
 # ===== TARGETS =====
 all: $(NAME) $(LIB_DIR)/libncurse.so $(GAMESSO_DIR)/libsnake.so $(GAMESSO_DIR)/libminesweeper.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
 
-#core: $(NAME)
+core: $(NAME)
 
-# graphicals:$(LIB_DIR)/libncurse.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
+graphicals:$(LIB_DIR)/libncurse.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
 
-# games: $(GAMESSO_DIR)/libsnake.so $(GAMESSO_DIR)/libminesweeper.so
+games: $(GAMESSO_DIR)/libsnake.so $(GAMESSO_DIR)/libminesweeper.so
 
 $(NAME): $(SRC_MAIN) $(SRC_CORE)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(SFML_LIBS) $(SDL_LIBS)
