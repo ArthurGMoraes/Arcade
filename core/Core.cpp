@@ -361,7 +361,7 @@ void Core::run(const std::string& lib) {
                         delete graphic;
                         graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
                         graphic->init();
-                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "create");
                         game->init();
                         while (!game->isOver()) {
                             InputEvent event;
@@ -420,7 +420,7 @@ void Core::run(const std::string& lib) {
                         delete graphic;
                         graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1], "createGraphic");
                         graphic->init();
-                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "create");
                         game->init();
                         while (!game->isOver()) {
                             InputEvent event;
@@ -503,7 +503,7 @@ void Core::run(const std::string& lib) {
                         graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1], "createGraphic");
                         graphic->init();
 
-                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "create");
                         game->init();
 
                         while (!game->isOver()) {
