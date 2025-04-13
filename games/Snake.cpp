@@ -122,7 +122,7 @@ bool Snake::checkCollision() {
 
 
 extern "C" {
-    IGame* createGame() {
+    IGame* create() {
         return new Snake();
     }
 }

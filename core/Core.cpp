@@ -28,7 +28,7 @@ void Core::loadGraphic(const std::string& path) {
 }
 
 void Core::loadGame(const std::string& path) {
-    _game.reset(DLLoader<IGame>::load(path.c_str(), "createGame"));
+    _game.reset(DLLoader<IGame>::load(path.c_str(), "create"));
 }
 
 std::vector<std::string> getFilesFromDir(const std::string& dirPath) {
@@ -105,17 +105,17 @@ void Core::run(const std::string& lib) {
                             endwin();
                             graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1-1] , "createGraphic");
                             graphic->init();
-                            game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "createGame");
+                            game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "create");
                             game->init();
                             selected1--;
                             selected2--;
                             break;
                         }
-                        if (input == 'q') {
-                            endwin();
-                            break;
-                        }
                     }
+                }
+                if (input == 'q') {
+                    endwin();
+                    break;
                 }
             } else if (lib == "sfml") {
                 sf::RenderWindow window(sf::VideoMode(1920, 1080), "SFML Menu");
@@ -127,9 +127,9 @@ void Core::run(const std::string& lib) {
 
                 selected1 = 0, selected2 = 0;
                 bool selection = true;
+                sf::Event event;
 
                 while (window.isOpen()) {
-                    sf::Event event;
                     while (window.pollEvent(event)) {
                         if (event.type == sf::Event::Closed)
                             window.close();
@@ -145,7 +145,7 @@ void Core::run(const std::string& lib) {
                                     window.close();
                                     graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
                                     graphic->init();
-                                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "create");
                                     game->init();
                                     break;
                                 }
@@ -173,6 +173,7 @@ void Core::run(const std::string& lib) {
 
                     window.display();
                 }     
+                if (event.key.code == sf::Keyboard::Q) break;
             } else if (lib == "sdl2") {
                 if (SDL_Init(SDL_INIT_VIDEO) < 0 || TTF_Init() < 0) {
                     std::cerr << "Erro ao inicializar SDL2: " << SDL_GetError() << "\n";
@@ -197,6 +198,7 @@ void Core::run(const std::string& lib) {
                 bool running = true;
         
                 SDL_Event event;
+                SDL_Keycode key;
                 while (running) {
                     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
                     SDL_RenderClear(renderer);
@@ -227,7 +229,7 @@ void Core::run(const std::string& lib) {
                     while (SDL_PollEvent(&event)) {
                         if (event.type == SDL_QUIT) running = false;
                         if (event.type == SDL_KEYDOWN) {
-                            SDL_Keycode key = event.key.keysym.sym;
+                            key = event.key.keysym.sym;
                             if (key == SDLK_q) {
                                 TTF_CloseFont(font);
                                 SDL_DestroyRenderer(renderer);
@@ -251,7 +253,8 @@ void Core::run(const std::string& lib) {
                                     SDL_Quit();
                                     graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
                                     graphic->init();
-                                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 ], "createGame");
+                                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 ], "create");
+                                    game->init();
                                     running = false;
                                 }
                             }
@@ -260,6 +263,9 @@ void Core::run(const std::string& lib) {
         
                     
                 }
+                if (key == SDLK_q) {
+                    break;
+                }    
             }
 
             while (!game->isOver()) {
@@ -293,7 +299,7 @@ void Core::run(const std::string& lib) {
                     delete graphic;
                     graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
                     graphic->init();
-                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "create");
                     game->init();
                     while (!game->isOver()) {
                         InputEvent event;

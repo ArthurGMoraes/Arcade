@@ -185,7 +185,7 @@ void Minesweeper::render(IGraphic* graphic) {
 }
 
 extern "C" {
-    IGame* createGame() {
+    IGame* create() {
         return new Minesweeper();
     }
 }
