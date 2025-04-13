@@ -34,35 +34,35 @@ SRC_SFML = $(GRAPH_DIR)/SFML/SFML.cpp
 SRC_SDL = $(GRAPH_DIR)/sdl/SDL.cpp
 
 # ===== TARGETS =====
-all: $(NAME) $(LIB_DIR)/libncurse.so $(GAMESSO_DIR)/libsnake.so $(GAMESSO_DIR)/libminesweeper.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
+all: $(NAME) $(LIB_DIR)/arcade_ncurse.so $(GAMESSO_DIR)/arcade_snake.so $(GAMESSO_DIR)/arcade_minesweeper.so $(LIB_DIR)/arcade_sfml.so $(LIB_DIR)/arcade_sdl.so
 
 core: $(NAME)
 
-graphicals:$(LIB_DIR)/libncurse.so $(LIB_DIR)/libsfml.so $(LIB_DIR)/libsdl.so
+graphicals:$(LIB_DIR)/arcade_ncurse.so $(LIB_DIR)/arcade_sfml.so $(LIB_DIR)/arcade_sdl.so
 
-games: $(GAMESSO_DIR)/libsnake.so $(GAMESSO_DIR)/libminesweeper.so
+games: $(GAMESSO_DIR)/arcade_snake.so $(GAMESSO_DIR)/arcade_minesweeper.so
 
 $(NAME): $(SRC_MAIN) $(SRC_CORE)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) $(SFML_LIBS) $(SDL_LIBS)
 
 # Ajouter la règle pour SFML
-$(LIB_DIR)/libsfml.so: $(SRC_SFML)
+$(LIB_DIR)/arcade_sfml.so: $(SRC_SFML)
 	@$(MKDIR) $(LIB_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@ $(SFML_LIBS)
 
-$(LIB_DIR)/libsdl.so: $(GRAPH_DIR)/sdl/SDL.cpp
+$(LIB_DIR)/arcade_sdl.so: $(GRAPH_DIR)/sdl/SDL.cpp
 	@$(MKDIR) $(LIB_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@ $(SDL_LIBS)
 
-$(LIB_DIR)/libncurse.so: $(SRC_NCURSE)
+$(LIB_DIR)/arcade_ncurse.so: $(SRC_NCURSE)
 	@$(MKDIR) $(LIB_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@ $(LDFLAGS)
 
-$(GAMESSO_DIR)/libsnake.so: $(SRC_SNAKE)
+$(GAMESSO_DIR)/arcade_snake.so: $(SRC_SNAKE)
 	@$(MKDIR) $(GAMESSO_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@
 
-$(GAMESSO_DIR)/libminesweeper.so: $(SRC_MINESWEEPER)
+$(GAMESSO_DIR)/arcade_minesweeper.so: $(SRC_MINESWEEPER)
 	@$(MKDIR) $(GAMESSO_DIR)
 	$(CC) $(CFLAGS) -shared $< -o $@
 
