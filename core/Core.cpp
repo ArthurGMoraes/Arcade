@@ -48,6 +48,71 @@ std::vector<std::string> getFilesFromDir(const std::string& dirPath) {
     return files;
 }
 
+/*void Core::showGameOverScreen(const std::string& lib, int input) {
+    while(input != 'e') {
+        if (lib == "ncurses") {
+            clear();
+            mvprintw(LINES / 2, (COLS - 10) / 2, "GAME OVER");
+            mvprintw(LINES / 2 + 1, (COLS - 24) / 2, "Pressione qualquer tecla...");
+            refresh();
+            input = getch();
+            endwin();
+            if(input == 'r') {
+
+            }
+        } else if (lib == "sfml") {
+            sf::RenderWindow window(sf::VideoMode(800, 600), "Game Over");
+            sf::Font font;
+            if (!font.loadFromFile("arial.ttf")) return;
+                sf::Text text("GAME OVER", font, 50);
+                text.setFillColor(sf::Color::Red);
+                text.setPosition(200, 250);
+
+            while (window.isOpen()) {
+                sf::Event event;
+                while (window.pollEvent(event)) {
+                    if (event.type == sf::Event::Closed || event.type == sf::Event::KeyPressed)
+                        window.close();
+                }
+                window.clear();
+                window.draw(text);
+                window.display();
+                }
+        } else if (lib == "sdl") {
+            SDL_Init(SDL_INIT_VIDEO);
+            TTF_Init();
+            SDL_Window* window = SDL_CreateWindow("Game Over", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600, 0);
+            SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+            TTF_Font* font = TTF_OpenFont("arial.ttf", 50);
+            if (!font) return;
+                SDL_Color color = {255, 0, 0};
+                SDL_Surface* surface = TTF_RenderText_Solid(font, "GAME OVER", color);
+                SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+                SDL_FreeSurface(surface);
+                SDL_Rect dst = {200, 250, 400, 100};
+
+            bool quit = false;
+            SDL_Event e;
+            while (!quit) {
+                while (SDL_PollEvent(&e)) {
+                    if (e.type == SDL_QUIT || e.type == SDL_KEYDOWN)
+                        quit = true;
+                }
+                SDL_RenderClear(renderer);
+                SDL_RenderCopy(renderer, texture, NULL, &dst);
+                SDL_RenderPresent(renderer);
+            }
+
+            SDL_DestroyTexture(texture);
+            TTF_CloseFont(font);
+            SDL_DestroyRenderer(renderer);
+            SDL_DestroyWindow(window);
+            TTF_Quit();
+            SDL_Quit();
+        }
+    }
+}*/
+
 void Core::run(const std::string& lib) {
     try {
         while (true) {
@@ -280,6 +345,194 @@ void Core::run(const std::string& lib) {
             }
 
             while(input != 'e') {
+                if (lib == "ncurses") {
+                    clear();
+                    mvprintw(LINES / 2, (COLS - 10) / 2, "GAME OVER");
+                    mvprintw(LINES / 2 + 1, (COLS - 24) / 2, "Press R to restart or E so quit");
+                    refresh();
+                    input = getch();
+                    endwin();
+                    if(input == 'r') {
+                        ::clear();
+                        endwin();
+                        delete game;
+                        graphic->close();
+                        delete graphic;
+                        graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
+                        graphic->init();
+                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                        game->init();
+                        while (!game->isOver()) {
+                            InputEvent event;
+                            if (graphic->pollEvent(event)) {
+                                game->handleInput(event);
+                            }
+                            game->update();
+                            graphic->clear();
+                            game->render(graphic);
+                            graphic->display();
+                            usleep(100000);
+                        }
+                    }
+                } else if (lib == "sfml") {
+                    sf::RenderWindow window(sf::VideoMode(800, 600), "Game Over");
+                    sf::Font font;
+                    if (!font.loadFromFile("arial.ttf")) return;
+                    
+                    sf::Text gameOverText("GAME OVER", font, 50);
+                    gameOverText.setFillColor(sf::Color::Red);
+                    gameOverText.setPosition(200, 200);
+                    
+                    sf::Text infoText("Press R to restart or E to quit", font, 20);
+                    infoText.setFillColor(sf::Color::White);
+                    infoText.setPosition(100, 300);
+
+                    input = '\0';
+
+                    while (window.isOpen()) {
+                        sf::Event event;
+                        while (window.pollEvent(event)) {
+                            if (event.type == sf::Event::Closed)
+                                window.close();
+                            if (event.type == sf::Event::KeyPressed) {
+                                if (event.key.code == sf::Keyboard::R) {
+                                    input = 'r';
+                                    window.close();
+                                }
+                                else if (event.key.code == sf::Keyboard::E) {
+                                    input = 'e';
+                                    window.close();
+                                    break;
+                                }
+                            }
+                        }
+
+                        window.clear();
+                        window.draw(gameOverText);
+                        window.draw(infoText);
+                        window.display();
+                    }
+
+                    if (input == 'r') {
+                        delete game;
+                        graphic->close();
+                        delete graphic;
+                        graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1], "createGraphic");
+                        graphic->init();
+                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                        game->init();
+                        while (!game->isOver()) {
+                            InputEvent event;
+                            if (graphic->pollEvent(event)) {
+                                game->handleInput(event);
+                            }
+                            game->update();
+                            graphic->clear();
+                            game->render(graphic);
+                            graphic->display();
+                            usleep(100000);
+                        }
+                        input = '\0';
+                    }
+                }
+                else if (lib == "sdl") {
+                    SDL_Init(SDL_INIT_VIDEO);
+                    TTF_Init();
+
+                    SDL_Window* window = SDL_CreateWindow("Game Over", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600, 0);
+                    SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+                    TTF_Font* font = TTF_OpenFont("arial.ttf", 50);
+                    if (!font) return;
+
+                    SDL_Color red = {255, 0, 0};
+                    SDL_Color white = {255, 255, 255};
+
+                    SDL_Surface* surfaceGameOver = TTF_RenderText_Solid(font, "GAME OVER", red);
+                    SDL_Texture* textureGameOver = SDL_CreateTextureFromSurface(renderer, surfaceGameOver);
+                    SDL_FreeSurface(surfaceGameOver);
+
+                    SDL_Surface* surfaceInfo = TTF_RenderText_Solid(font, "Pressione R para reiniciar ou M para voltar ao menu", white);
+                    SDL_Texture* textureInfo = SDL_CreateTextureFromSurface(renderer, surfaceInfo);
+                    SDL_FreeSurface(surfaceInfo);
+
+                    SDL_Rect rectGameOver = {200, 200, 400, 100};
+                    SDL_Rect rectInfo = {50, 350, 700, 50};
+
+                    bool quit = false;
+                    input = '\0';
+
+                    SDL_Event e;
+                    while (!quit) {
+                        while (SDL_PollEvent(&e)) {
+                            if (e.type == SDL_QUIT) {
+                                input = 'm'; // Se fechar a janela, volta pro menu
+                                quit = true;
+                            } else if (e.type == SDL_KEYDOWN) {
+                                SDL_Keycode key = e.key.keysym.sym;
+                                if (key == SDLK_r) {
+                                    input = 'r';
+                                    quit = true;
+                                } else if (key == SDLK_m) {
+                                    input = 'm';
+                                    quit = true;
+                                }
+                            }
+                        }
+
+                        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+                        SDL_RenderClear(renderer);
+                        SDL_RenderCopy(renderer, textureGameOver, NULL, &rectGameOver);
+                        SDL_RenderCopy(renderer, textureInfo, NULL, &rectInfo);
+                        SDL_RenderPresent(renderer);
+                    }
+
+                    SDL_DestroyTexture(textureGameOver);
+                    SDL_DestroyTexture(textureInfo);
+                    TTF_CloseFont(font);
+                    SDL_DestroyRenderer(renderer);
+                    SDL_DestroyWindow(window);
+                    TTF_Quit();
+                    SDL_Quit();
+                }
+                if (input == 'r') {
+                    // REINICIAR O JOGO
+                    delete game;
+                    graphic->close();
+                    delete graphic;
+
+                    graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1], "createGraphic");
+                    graphic->init();
+
+                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                    game->init();
+
+                    while (!game->isOver()) {
+                        InputEvent event;
+                        if (graphic->pollEvent(event)) {
+                            game->handleInput(event);
+                        }
+                        game->update();
+                        graphic->clear();
+                        game->render(graphic);
+                        graphic->display();
+                        usleep(100000);
+                    }
+                }
+
+            }
+
+            
+
+            //showGameOverScreen(lib, input);
+
+            /*while(input != 'e') {
+                showGameOverScreen(lib);
+                if(input == 'e') {
+                    break;
+                }
+            }*/
+
+            /*while(input != 'e') {
                 WINDOW *quad3 = newwin(altura - 5, largura + 10, y, x2);
                 box(quad3, 0, 0);
                 int i = 0;
@@ -313,13 +566,11 @@ void Core::run(const std::string& lib) {
                     }
                 }
 
-                if(input == 'e') {
-                    break;
                 }
-            }
-            delete game;
+            }*/
+            /*delete game;
             graphic->close();
-            delete graphic;
+            delete graphic;*/
         }
     } catch (const std::exception& e) {
         std::cerr << "Erreur: " << e.what() << std::endl;
