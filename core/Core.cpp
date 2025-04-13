@@ -28,7 +28,7 @@ void Core::loadGraphic(const std::string& path) {
 }
 
 void Core::loadGame(const std::string& path) {
-    _game.reset(DLLoader<IGame>::load(path.c_str(), "createGame"));
+    _game.reset(DLLoader<IGame>::load(path.c_str(), "create"));
 }
 
 std::vector<std::string> getFilesFromDir(const std::string& dirPath) {
@@ -170,7 +170,7 @@ void Core::run(const std::string& lib) {
                             endwin();
                             graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1-1] , "createGraphic");
                             graphic->init();
-                            game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "createGame");
+                            game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 - 1], "create");
                             game->init();
                             selected1--;
                             selected2--;
@@ -210,7 +210,7 @@ void Core::run(const std::string& lib) {
                                     window.close();
                                     graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
                                     graphic->init();
-                                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "create");
                                     game->init();
                                     break;
                                 }
@@ -318,7 +318,8 @@ void Core::run(const std::string& lib) {
                                     SDL_Quit();
                                     graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
                                     graphic->init();
-                                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 ], "createGame");
+                                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2 ], "create");
+                                    game->init();
                                     running = false;
                                 }
                             }
@@ -551,7 +552,7 @@ void Core::run(const std::string& lib) {
                     delete graphic;
                     graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1] , "createGraphic");
                     graphic->init();
-                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "create");
                     game->init();
                     while (!game->isOver()) {
                         InputEvent event;

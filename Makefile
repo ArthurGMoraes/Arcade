@@ -29,7 +29,7 @@ SRC_MAIN  = test_main.cpp
 SRC_CORE  = $(CORE_DIR)/Core.cpp $(CORE_DIR)/DLLoader.cpp
 SRC_NCURSE= $(GRAPH_DIR)/ncurse/NCurses.cpp
 SRC_SNAKE = $(GAMES_DIR)/Snake.cpp
-SRC_MINESWEEPER = $(GAMES_DIR)/Minesweeper.cpp
+SRC_MINESWEEPER = $(GAMES_DIR)/Minesweeper2.cpp
 SRC_SFML = $(GRAPH_DIR)/SFML/SFML.cpp
 SRC_SDL = $(GRAPH_DIR)/sdl/SDL.cpp
 
