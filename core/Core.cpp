@@ -451,7 +451,7 @@ void Core::run(const std::string& lib) {
                     SDL_Texture* textureGameOver = SDL_CreateTextureFromSurface(renderer, surfaceGameOver);
                     SDL_FreeSurface(surfaceGameOver);
 
-                    SDL_Surface* surfaceInfo = TTF_RenderText_Solid(font, "Pressione R para reiniciar ou M para voltar ao menu", white);
+                    SDL_Surface* surfaceInfo = TTF_RenderText_Solid(font, "Press R to restart or E to quit", white);
                     SDL_Texture* textureInfo = SDL_CreateTextureFromSurface(renderer, surfaceInfo);
                     SDL_FreeSurface(surfaceInfo);
 
@@ -472,8 +472,8 @@ void Core::run(const std::string& lib) {
                                 if (key == SDLK_r) {
                                     input = 'r';
                                     quit = true;
-                                } else if (key == SDLK_m) {
-                                    input = 'm';
+                                } else if (key == SDLK_e) {
+                                    input = 'e';
                                     quit = true;
                                 }
                             }
@@ -493,29 +493,29 @@ void Core::run(const std::string& lib) {
                     SDL_DestroyWindow(window);
                     TTF_Quit();
                     SDL_Quit();
-                }
-                if (input == 'r') {
-                    // REINICIAR O JOGO
-                    delete game;
-                    graphic->close();
-                    delete graphic;
+                    if (input == 'r') {
+                        // REINICIAR O JOGO
+                        delete game;
+                        graphic->close();
+                        delete graphic;
 
-                    graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1], "createGraphic");
-                    graphic->init();
+                        graphic = DLLoader<IGraphic>::load("lib/" + menuOptionsLib[selected1], "createGraphic");
+                        graphic->init();
 
-                    game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
-                    game->init();
+                        game = DLLoader<IGame>::load("gamesSo/" + menuOptionsGame[selected2], "createGame");
+                        game->init();
 
-                    while (!game->isOver()) {
-                        InputEvent event;
-                        if (graphic->pollEvent(event)) {
-                            game->handleInput(event);
+                        while (!game->isOver()) {
+                            InputEvent event;
+                            if (graphic->pollEvent(event)) {
+                                game->handleInput(event);
+                            }
+                            game->update();
+                            graphic->clear();
+                            game->render(graphic);
+                            graphic->display();
+                            usleep(100000);
                         }
-                        game->update();
-                        graphic->clear();
-                        game->render(graphic);
-                        graphic->display();
-                        usleep(100000);
                     }
                 }
 
@@ -568,9 +568,9 @@ void Core::run(const std::string& lib) {
 
                 }
             }*/
-            /*delete game;
+            delete game;
             graphic->close();
-            delete graphic;*/
+            delete graphic;
         }
     } catch (const std::exception& e) {
         std::cerr << "Erreur: " << e.what() << std::endl;
